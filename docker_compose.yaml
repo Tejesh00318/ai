@@ -1,3 +1,4 @@
+
 services:
   postgres:
     image: postgres:16
@@ -20,6 +21,7 @@ services:
 
   app:
     build: .
+    image: ai-app:latest
     container_name: task-management-app
     restart: unless-stopped
 
@@ -35,5 +37,18 @@ services:
       postgres:
         condition: service_healthy
 
+  frontend:
+    build: ./frontend
+    image: ai-devops-automation-frontend:v1
+    container_name: task-management-frontend
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+
+    depends_on:
+      - app
+
 volumes:
   postgres_data:
+

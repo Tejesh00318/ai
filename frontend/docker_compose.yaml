@@ -1,17 +1,14 @@
 
 services:
-
   postgres:
     image: postgres:16
     container_name: task-postgres
+    restart: unless-stopped
 
     environment:
       POSTGRES_DB: taskdb
       POSTGRES_USER: taskuser
-      POSTGRES_PASSWORD: devpassword
-
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
 
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -24,7 +21,9 @@ services:
 
   app:
     build: .
+    image: ai-app:latest
     container_name: task-management-app
+    restart: unless-stopped
 
     ports:
       - "8080:8080"
@@ -32,11 +31,23 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/taskdb
       SPRING_DATASOURCE_USERNAME: taskuser
-      SPRING_DATASOURCE_PASSWORD: devpassword
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
 
     depends_on:
       postgres:
         condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    image: ai-devops-automation-frontend:v1
+    container_name: task-management-frontend
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+
+    depends_on:
+      - app
 
 volumes:
   postgres_data:
